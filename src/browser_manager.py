@@ -60,24 +60,19 @@ class BrowserManager:
             logger.info("Initializing browser...")
             self.playwright = await async_playwright().start()
 
-            # Launch browser with realistic settings
-            self.browser = await self.playwright.chromium.launch(
+            # Launch browser with realistic settings - using Firefox as requested
+            self.browser = await self.playwright.firefox.launch(
                 headless=False,  # Visible browser as required by TZ
                 args=[
                     '--no-sandbox',
-                    '--disable-blink-features=AutomationControlled',
-                    '--disable-dev-shm-usage',
-                    '--disable-extensions',
-                    '--disable-plugins',
-                    '--disable-images',  # Speed up loading for automation
-                    '--disable-javascript',  # Wait, we need JS for modern sites
-                    # Actually, keep JS enabled for modern web apps
+                    '--disable-web-security',  # Allow cross-origin requests
+                    '--disable-features=VizDisplayCompositor',  # Better performance
                 ]
             )
 
-            # Create context with realistic user agent
+            # Create context with Firefox-like user agent
             self.context = await self.browser.new_context(
-                user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0',
                 viewport={'width': 1280, 'height': 720},
                 locale='en-US'
             )
